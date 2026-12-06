@@ -105,7 +105,7 @@ export function BulletList({
     <div className="bullet-list">
       <SortableList items={bullets} onMove={(from, to) => update((d) => move(getList(d), from, to))}>
         {(b, i) => (
-          <SortableItem key={b.id} id={b.id} className={`bullet-row${b.hidden ? ' is-hidden' : ''}`}>
+          <SortableItem key={b.id} id={b.id} reveal={b.id} className={`bullet-row${b.hidden ? ' is-hidden' : ''}`}>
             <DragHandle size={14} />
             {bulleted && <span className="bullet-dot">•</span>}
             <AutoTextarea

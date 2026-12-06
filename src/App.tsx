@@ -1,12 +1,13 @@
 import { Download, FileDown, FileUp, Paintbrush, PencilLine, Plus, Redo2, RotateCcw, Star, Undo2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EditContext, type EditApi } from './components/InlineEdit';
 import { Editor } from './components/Editor';
 import { Preview } from './components/Preview';
 import { ResumeSwitcher } from './components/ResumeSwitcher';
 import { StylePanel } from './components/StylePanel';
 import { sampleResume } from './sampleData';
 import { BASE_NAME, useLibrary } from './store';
-import { BASE_ID, type Resume } from './types';
+import { BASE_ID, type Resume, type RevealTarget } from './types';
 
 export default function App() {
   const lib = useLibrary();
@@ -15,6 +16,19 @@ export default function App() {
   const fileRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const [focusName, setFocusName] = useState(0);
+  const [reveal, setReveal] = useState<RevealTarget | null>(null);
+
+  // Lets the preview edit text in place and open the matching card in the sidebar
+  const editApi = useMemo<EditApi>(
+    () => ({
+      update,
+      reveal: (ids) => {
+        setTab('editor');
+        setReveal((r) => ({ ids, n: (r?.n ?? 0) + 1 }));
+      },
+    }),
+    [update],
+  );
   const title = isBase ? BASE_NAME : resume.docName || 'Untitled resume';
 
   // After creating a resume, put the cursor in its name so it can be named right away
@@ -119,7 +133,7 @@ export default function App() {
                   </button>
                 )}
               </div>
-              <Editor key={lib.activeId} resume={resume} update={update} />
+              <Editor key={lib.activeId} resume={resume} update={update} reveal={reveal} onRevealed={() => setReveal(null)} />
             </>
           ) : (
             <StylePanel style={resume.style} update={update} />
@@ -219,7 +233,9 @@ export default function App() {
           </button>
         </div>
 
-        <Preview resume={resume} />
+        <EditContext.Provider value={editApi}>
+          <Preview resume={resume} />
+        </EditContext.Provider>
       </main>
     </div>
   );

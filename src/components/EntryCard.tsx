@@ -24,7 +24,7 @@ const FIELDS: { key: 'title' | 'date' | 'subtitle' | 'location'; label: string; 
 
 export function EntryCard({ sectionId, entry, open, onToggle, onDuplicate, onDelete, update }: Props) {
   return (
-    <div className={`entry-card${open ? ' open' : ''}${entry.hidden ? ' is-hidden' : ''}`}>
+    <div data-reveal={entry.id} className={`entry-card${open ? ' open' : ''}${entry.hidden ? ' is-hidden' : ''}`}>
       <div className="entry-header">
         <DragHandle size={14} />
         <button type="button" className="entry-summary" onClick={onToggle}>
@@ -57,7 +57,7 @@ export function EntryCard({ sectionId, entry, open, onToggle, onDuplicate, onDel
         <div className="entry-body">
           <div className="field-grid">
             {FIELDS.map((f) => (
-              <label key={f.key} className="field">
+              <label key={f.key} className="field" data-reveal={`${entry.id}:${f.key}`}>
                 <span>{f.label}</span>
                 <input
                   value={entry[f.key]}

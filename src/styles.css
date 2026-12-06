@@ -944,6 +944,56 @@ code {
   content: none;
 }
 
+/* ---------- Editing in place on the page ---------- */
+
+.resume.editable .ie {
+  border-radius: 2px;
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+  cursor: text;
+  transition: outline-color 0.12s ease, background-color 0.12s ease;
+}
+
+.resume.editable .ie:hover {
+  outline: 1px dashed var(--accent-border);
+  background: rgb(90 61 255 / 0.04);
+}
+
+.resume.editable .ie.editing {
+  outline: 1.5px solid var(--accent-ink);
+  background: rgb(90 61 255 / 0.06);
+  white-space: pre-wrap;
+}
+
+.resume.editable span.ie.editing:empty {
+  display: inline-block;
+  min-width: 2em;
+}
+
+.resume.editable .ie:focus {
+  outline-color: var(--accent-ink);
+}
+
+.resume.editable a {
+  cursor: text;
+}
+
+/* A sidebar card briefly glows when it's opened from the preview */
+.reveal-flash {
+  animation: reveal-flash 1.4s ease-out;
+}
+
+@keyframes reveal-flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px var(--accent-ring);
+    border-color: var(--accent-border);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
 /* ---------- Print: only the resume ---------- */
 
 .print-frame {
@@ -1015,6 +1065,13 @@ code {
 
   .r-section h2 {
     break-after: avoid;
+  }
+
+  .resume.editable .ie,
+  .resume.editable .ie:hover,
+  .resume.editable .ie.editing {
+    outline: none !important;
+    background: none !important;
   }
 }
 

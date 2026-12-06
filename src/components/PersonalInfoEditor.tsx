@@ -16,7 +16,7 @@ export function PersonalInfoEditor({ personal, update }: { personal: PersonalInf
     <div className="card-body">
       <div className="field-grid">
         {FIELDS.map((f) => (
-          <label key={f.key} className={`field${f.key === 'name' ? ' span-2' : ''}`}>
+          <label key={f.key} className={`field${f.key === 'name' ? ' span-2' : ''}`} data-reveal={`personal:${f.key}`}>
             <span>{f.label}</span>
             <input
               value={personal[f.key]}
@@ -34,7 +34,7 @@ export function PersonalInfoEditor({ personal, update }: { personal: PersonalInf
       <div className="subheading">Links</div>
       <SortableList items={personal.links} onMove={(from, to) => update((d) => move(d.personal.links, from, to))}>
         {(link) => (
-          <SortableItem key={link.id} id={link.id} className={`link-row${link.hidden ? ' is-hidden' : ''}`}>
+          <SortableItem key={link.id} id={link.id} reveal={link.id} className={`link-row${link.hidden ? ' is-hidden' : ''}`}>
             <DragHandle size={14} />
             <input
               className="link-label"

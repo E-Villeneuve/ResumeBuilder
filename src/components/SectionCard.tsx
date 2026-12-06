@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cloneWithNewIds, findSection, move, newEntry } from '../model';
-import type { Section, Update } from '../types';
+import type { RevealTarget, Section, Update } from '../types';
 import { AutoTextarea } from './AutoTextarea';
 import { BulletList } from './BulletList';
 import { EntryCard } from './EntryCard';
@@ -15,9 +15,10 @@ interface Props {
   onToggle: () => void;
   onDelete: () => void;
   update: Update;
+  reveal: RevealTarget | null;
 }
 
-export function SectionCard({ section, open, onToggle, onDelete, update }: Props) {
+export function SectionCard({ section, open, onToggle, onDelete, update, reveal }: Props) {
   const [renaming, setRenaming] = useState(false);
   // Entries start expanded only when newly added, to keep long sections tidy
   const [openEntries, setOpenEntries] = useState<Set<string>>(
@@ -32,6 +33,13 @@ export function SectionCard({ section, open, onToggle, onDelete, update }: Props
 
   const sid = section.id;
 
+  // Clicking an entry's text in the preview opens that entry here
+  useEffect(() => {
+    if (!reveal || reveal.ids[0] !== sid || !reveal.ids[1]) return;
+    const eid = reveal.ids[1];
+    if (section.entries.some((e) => e.id === eid)) setOpenEntries((s) => (s.has(eid) ? s : new Set(s).add(eid)));
+  }, [reveal]);
+
   const addEntry = () => {
     const e = newEntry();
     update((d) => {
@@ -41,7 +49,7 @@ export function SectionCard({ section, open, onToggle, onDelete, update }: Props
   };
 
   return (
-    <div className={`card section-card${open ? ' open' : ''}${section.hidden ? ' is-hidden' : ''}`}>
+    <div data-reveal={sid} className={`card section-card${open ? ' open' : ''}${section.hidden ? ' is-hidden' : ''}`}>
       <div className="card-header">
         <DragHandle />
         {renaming ? (

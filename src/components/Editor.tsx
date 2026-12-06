@@ -1,17 +1,48 @@
 import { ChevronDown, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { SECTION_PRESETS, move, newSection } from '../model';
-import type { Resume, Update } from '../types';
+import type { Resume, RevealTarget, Update } from '../types';
 import { PersonalInfoEditor } from './PersonalInfoEditor';
 import { SectionCard } from './SectionCard';
 import { SortableItem, SortableList } from './Sortable';
 
 const KIND_LABEL = { paragraph: 'Text', entries: 'Entries', list: 'List', skills: 'Skills' } as const;
 
-export function Editor({ resume, update }: { resume: Resume; update: Update }) {
+interface Props {
+  resume: Resume;
+  update: Update;
+  reveal: RevealTarget | null;
+  /** Called once a reveal has been handled, so it isn't repeated when the editor remounts. */
+  onRevealed: () => void;
+}
+
+export function Editor({ resume, update, reveal, onRevealed }: Props) {
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Something was clicked in the preview: open its card, then scroll to the most specific match
+  useEffect(() => {
+    if (!reveal) return;
+    const [top] = reveal.ids;
+    setOpen((s) => (s.has(top) ? s : new Set(s).add(top)));
+    const t = window.setTimeout(() => {
+      onRevealed();
+      const root = rootRef.current;
+      if (!root) return;
+      for (const id of [...reveal.ids].reverse()) {
+        const el = root.querySelector<HTMLElement>(`[data-reveal="${CSS.escape(id)}"]`);
+        if (!el) continue;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.classList.remove('reveal-flash');
+        void el.offsetWidth; // restart the animation
+        el.classList.add('reveal-flash');
+        break;
+      }
+    }, 30);
+    return () => window.clearTimeout(t);
+  }, [reveal]);
 
   const toggle = (id: string) =>
     setOpen((s) => {
@@ -39,8 +70,8 @@ export function Editor({ resume, update }: { resume: Resume; update: Update }) {
   };
 
   return (
-    <div className="editor">
-      <div className={`card${open.has('personal') ? ' open' : ''}`}>
+    <div className="editor" ref={rootRef}>
+      <div data-reveal="personal" className={`card${open.has('personal') ? ' open' : ''}`}>
         <div className="card-header">
           <button type="button" className="card-title no-handle" onClick={() => toggle('personal')}>
             Personal Info
@@ -73,6 +104,7 @@ export function Editor({ resume, update }: { resume: Resume; update: Update }) {
                 })
               }
               update={update}
+              reveal={reveal}
             />
           </SortableItem>
         )}

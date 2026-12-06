@@ -71,13 +71,25 @@ interface HandleCtx {
 }
 const HandleContext = createContext<HandleCtx | null>(null);
 
-export function SortableItem({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
+export function SortableItem({
+  id,
+  children,
+  className,
+  reveal,
+}: {
+  id: string;
+  children: ReactNode;
+  className?: string;
+  /** Marks this item as a target for revealing it from the preview. */
+  reveal?: string;
+}) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
   });
   return (
     <div
       ref={setNodeRef}
+      data-reveal={reveal}
       className={`${className ?? ''}${isDragging ? ' is-dragging' : ''}`}
       style={{
         transform: CSS.Translate.toString(transform),

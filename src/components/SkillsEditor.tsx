@@ -61,7 +61,7 @@ function SkillGroupEditor({ sectionId, group, update, autoEdit, onDelete }: Grou
   };
 
   return (
-    <div className={`skill-group${group.hidden ? ' is-hidden' : ''}`}>
+    <div className={`skill-group${group.hidden ? ' is-hidden' : ''}`} data-reveal={gid}>
       <div className="skill-group-header">
         <DragHandle size={14} label="Drag to reorder group" />
         {renaming ? (

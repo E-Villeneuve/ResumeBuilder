@@ -56,6 +56,12 @@ export interface PersonalInfo {
   links: Link[];
 }
 
+/** A request to open and scroll to sidebar cards, outermost id first. `n` makes repeat clicks count. */
+export interface RevealTarget {
+  ids: string[];
+  n: number;
+}
+
 export interface ResumeStyle {
   fontFamily: string;
   nameSize: number; // pt
