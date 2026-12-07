@@ -6,7 +6,7 @@ import { BASE_ID, type Library, type Resume, type ResumeStyle, type Update } fro
 
 const LIBRARY_KEY = 'resume-builder:library:v1';
 const ACTIVE_KEY = 'resume-builder:active';
-const LEGACY_KEY = 'resume-builder:v1'; // single-resume format from before the library existed
+const LEGACY_KEY = 'resume-builder:v1'; // old key from before multiple resumes
 const HISTORY_LIMIT = 200;
 const COALESCE_MS = 1000;
 
@@ -18,7 +18,7 @@ interface History {
   future: Library[];
 }
 
-/** Fill in anything missing from an older or imported resume. */
+// fill in missing fields for old/imported resumes
 export function normalizeResume(r: Partial<Resume>, id: string = r.id ?? uid()): Resume {
   const fallback = sampleResume();
   return migrateResume({
@@ -32,7 +32,7 @@ export function normalizeResume(r: Partial<Resume>, id: string = r.id ?? uid()):
 
 const half = (n: number) => Math.round(n * 2) / 2;
 
-/** Older resumes had one font size; derive the separate sizes from it so they look the same. */
+// old saves only had fontSize so work out the others from it
 function normalizeStyle(style: Partial<ResumeStyle> = {}): ResumeStyle {
   const body = style.fontSize ?? defaultStyle.fontSize;
   return {
@@ -60,7 +60,7 @@ function loadLibrary(): Library {
   if (lib?.base) {
     return { base: asBase(lib.base), resumes: (lib.resumes ?? []).map((r) => normalizeResume(r)) };
   }
-  // First run after the upgrade: the existing single resume becomes the base.
+  // no library yet, use the old resume as the base
   const legacy = readJson<Resume>(LEGACY_KEY);
   return { base: asBase(legacy ?? sampleResume()), resumes: [] };
 }
@@ -68,11 +68,8 @@ function loadLibrary(): Library {
 export const findResume = (lib: Library, id: string) =>
   id === BASE_ID ? lib.base : lib.resumes.find((r) => r.id === id);
 
-/**
- * All resumes plus undo/redo for the open one. Consecutive edits sharing a
- * coalesceKey (e.g. typing in one field) collapse into a single undo step.
- * Switching resumes starts a fresh undo history.
- */
+// holds all the resumes + undo/redo
+// edits with the same coalesceKey get merged into one undo step (so typing isnt 1 undo per letter)
 export function useLibrary() {
   const [history, setHistory] = useState<History>(() => ({ past: [], present: loadLibrary(), future: [] }));
   const [activeId, setActiveId] = useState<string>(() => {
@@ -88,7 +85,7 @@ export function useLibrary() {
     setHistory(h);
   };
 
-  /** Replace the library and open a resume, discarding undo history. */
+  // clears undo history
   const resetTo = (lib: Library, id: string) => {
     last.current = { time: 0 };
     activeRef.current = id;
@@ -120,7 +117,7 @@ export function useLibrary() {
     });
   }, []);
 
-  /** Replace the open resume's content wholesale (undoable), keeping its identity. */
+  // replace content but keep the id and name
   const replaceActive = useCallback(
     (r: Resume) =>
       update((d) => {
@@ -149,7 +146,7 @@ export function useLibrary() {
     resetTo(ref.current.present, id);
   }, []);
 
-  /** Add a tailored resume as a copy of `source` and open it. */
+  // copy a resume and switch to it
   const addCopy = useCallback((source: Resume, docName: string) => {
     const copy: Resume = { ...structuredClone(source), id: uid(), docName, updatedAt: Date.now() };
     const lib = ref.current.present;

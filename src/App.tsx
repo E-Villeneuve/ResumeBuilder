@@ -18,7 +18,7 @@ export default function App() {
   const [focusName, setFocusName] = useState(0);
   const [reveal, setReveal] = useState<RevealTarget | null>(null);
 
-  // Lets the preview edit text in place and open the matching card in the sidebar
+  // passed down so the preview can edit stuff + open the sidebar card
   const editApi = useMemo<EditApi>(
     () => ({
       update,
@@ -31,7 +31,7 @@ export default function App() {
   );
   const title = isBase ? BASE_NAME : resume.docName || 'Untitled resume';
 
-  // After creating a resume, put the cursor in its name so it can be named right away
+  // focus the name input after making a new resume
   useEffect(() => {
     if (!focusName) return;
     nameRef.current?.focus();
@@ -48,7 +48,7 @@ export default function App() {
     setFocusName((n) => n + 1);
   };
 
-  // Global undo/redo shortcuts
+  // ctrl+z / ctrl+y
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -68,7 +68,7 @@ export default function App() {
   useEffect(() => {
     const appTitle = `${title} – Resume Builder`;
     document.title = appTitle;
-    // The browser names the saved PDF after the page title, so use just the resume name while printing
+    // pdf file name comes from document.title, so swap it while printing
     const before = () => (document.title = title);
     const after = () => (document.title = appTitle);
     window.addEventListener('beforeprint', before);

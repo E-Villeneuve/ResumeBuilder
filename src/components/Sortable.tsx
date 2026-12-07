@@ -21,10 +21,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import { createContext, useContext, type ReactNode } from 'react';
 
-/**
- * A sortable list – vertical, or wrapping rows ("wrap") for chips. Each list gets its own DndContext so lists can be
- * nested (sections > entries > bullets) without interfering with each other.
- */
+// drag and drop list. each one has its own DndContext so nested lists dont mess each other up
+// use layout="wrap" for the skill chips
 export function SortableList<T extends { id: string }>({
   items,
   onMove,
@@ -80,7 +78,7 @@ export function SortableItem({
   id: string;
   children: ReactNode;
   className?: string;
-  /** Marks this item as a target for revealing it from the preview. */
+  // id for scrolling to this from the preview
   reveal?: string;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({

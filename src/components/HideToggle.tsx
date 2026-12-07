@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react';
 
-/** Eye button that shows or hides an item on the resume (it stays in the editor either way). */
+// eye icon to hide/show something
 export function HideToggle({
   hidden,
   onToggle,

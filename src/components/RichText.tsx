@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-/** Renders **bold** and *italic* markers. */
+// handles **bold** and *italic*
 export function RichText({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g);
   return (

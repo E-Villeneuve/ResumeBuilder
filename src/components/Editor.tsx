@@ -12,7 +12,7 @@ interface Props {
   resume: Resume;
   update: Update;
   reveal: RevealTarget | null;
-  /** Called once a reveal has been handled, so it isn't repeated when the editor remounts. */
+  // clears the reveal so it doesnt fire again when switching tabs
   onRevealed: () => void;
 }
 
@@ -22,7 +22,7 @@ export function Editor({ resume, update, reveal, onRevealed }: Props) {
   const menuRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // Something was clicked in the preview: open its card, then scroll to the most specific match
+  // something got clicked in the preview, open the card and scroll to it
   useEffect(() => {
     if (!reveal) return;
     const [top] = reveal.ids;
@@ -36,7 +36,7 @@ export function Editor({ resume, update, reveal, onRevealed }: Props) {
         if (!el) continue;
         el.scrollIntoView({ block: 'center', behavior: 'smooth' });
         el.classList.remove('reveal-flash');
-        void el.offsetWidth; // restart the animation
+        void el.offsetWidth; // forces reflow so the animation plays again
         el.classList.add('reveal-flash');
         break;
       }

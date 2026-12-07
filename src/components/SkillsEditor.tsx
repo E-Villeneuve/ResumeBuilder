@@ -47,7 +47,7 @@ function SkillGroupEditor({ sectionId, group, update, autoEdit, onDelete }: Grou
       update((d) => {
         getGroup(d).skills.pop();
       });
-      setDraft(last.text); // pull it back into the box so it can be edited
+      setDraft(last.text); // put it back in the input
     }
   };
 

@@ -14,13 +14,13 @@ export function Preview({ resume }: { resume: Resume }) {
   const { style } = resume;
   const page = PAGE[style.pageSize];
   const margin = style.margin * PX_PER_IN;
-  const usable = page.h - 2 * margin; // content height that fits on one page
+  const usable = page.h - 2 * margin; // page height minus margins
 
   const docRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
-  // Start zoomed so the page fits the available width
+  // zoom to fit width on load
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -30,8 +30,7 @@ export function Preview({ resume }: { resume: Resume }) {
   const [scale, setScale] = useState(1);
   const [contentHeight, setContentHeight] = useState(0);
 
-  // Measure content; when "fit to one page" is on, binary-search the largest text scale that fits.
-  // All text sizes shrink together, so their proportions stay the same.
+  // measure height. if fit to page is on, binary search the scale until it fits
   useLayoutEffect(() => {
     const el = docRef.current;
     if (!el) return;
@@ -61,9 +60,8 @@ export function Preview({ resume }: { resume: Resume }) {
 
   return (
     <div className="preview-scroll" ref={scrollRef}>
-      {/* Print setup: zero page margin leaves no room for the browser's date/title/URL/page-number
-          headers & footers. Margins are re-created by padding (sides) and the repeating table
-          header/footer spacers below (top & bottom of every printed page). */}
+      {/* margin 0 gets rid of the date/url/page # the browser adds when printing.
+          real margins come from the padding + the table spacers below */}
       <style>{`@page { size: ${page.css}; margin: 0; }`}</style>
 
       <div className="page-sizer" style={{ width: page.w * zoom, height: pages * page.h * zoom }}>

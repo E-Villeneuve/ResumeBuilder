@@ -6,7 +6,7 @@ type Props = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange' | 'val
   inputRef?: (el: HTMLTextAreaElement | null) => void;
 };
 
-/** A textarea that grows with its content. */
+// textarea that resizes to fit the text
 export function AutoTextarea({ value, onChange, inputRef, className, ...rest }: Props) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
 

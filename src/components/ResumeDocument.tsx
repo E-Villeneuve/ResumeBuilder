@@ -14,7 +14,7 @@ const setText = (list: Bullet[], id: string, text: string) => {
   if (b) b.text = text;
 };
 
-/** Replaces a group's visible skills with a typed comma-separated list, keeping ids of skills that stay. */
+// turn the typed list back into skills, reuse ids if the skill already existed
 function setSkills(skills: Bullet[], text: string): Bullet[] {
   const visible = new Map(skills.filter(shown).map((s) => [s.text.toLowerCase(), s]));
   const seen = new Set<string>();
@@ -29,7 +29,7 @@ function setSkills(skills: Bullet[], text: string): Bullet[] {
   return [...next, ...skills.filter((s) => s.hidden)];
 }
 
-/** Sets the text-size variables on the resume element. `scale` < 1 when fit-to-page shrinks the text. */
+// sets font sizes directly on the element (used when measuring)
 export function applySizes(el: HTMLElement, style: ResumeStyle, scale: number) {
   el.style.fontSize = `${style.fontSize * scale}pt`;
   el.style.setProperty('--fs-name', `${style.nameSize * scale}pt`);
@@ -39,10 +39,10 @@ export function applySizes(el: HTMLElement, style: ResumeStyle, scale: number) {
 
 interface Props {
   resume: Resume;
-  scale: number; // 1, or less when fit-to-page shrinks the text
+  scale: number; // less than 1 when fit to page shrinks it
 }
 
-/** The resume itself, as it appears on paper. Editable in place when inside an EditContext. */
+// the actual resume page
 export const ResumeDocument = forwardRef<HTMLDivElement, Props>(function ResumeDocument({ resume, scale }, ref) {
   const { personal, sections, style } = resume;
   const editable = !!useContext(EditContext);

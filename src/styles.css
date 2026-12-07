@@ -944,7 +944,7 @@ code {
   content: none;
 }
 
-/* ---------- Editing in place on the page ---------- */
+/* ---------- inline editing ---------- */
 
 .resume.editable .ie {
   border-radius: 2px;
@@ -978,7 +978,7 @@ code {
   cursor: text;
 }
 
-/* A sidebar card briefly glows when it's opened from the preview */
+/* glow when a card gets opened from the preview */
 .reveal-flash {
   animation: reveal-flash 1.4s ease-out;
 }
@@ -994,7 +994,7 @@ code {
   }
 }
 
-/* ---------- Print: only the resume ---------- */
+/* ---------- print ---------- */
 
 .print-frame {
   width: 100%;
@@ -1053,7 +1053,7 @@ code {
     border-radius: 0;
   }
 
-  /* Repeats at the top and bottom of every printed page */
+  /* repeats on every page */
   .print-spacer {
     height: var(--page-margin);
   }
@@ -1216,7 +1216,7 @@ code {
   cursor: help;
 }
 
-/* ---------- Base / tailored note ---------- */
+/* ---------- base resume note ---------- */
 
 .mode-note {
   display: flex;

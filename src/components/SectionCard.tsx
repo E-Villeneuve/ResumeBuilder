@@ -20,7 +20,7 @@ interface Props {
 
 export function SectionCard({ section, open, onToggle, onDelete, update, reveal }: Props) {
   const [renaming, setRenaming] = useState(false);
-  // Entries start expanded only when newly added, to keep long sections tidy
+  // only open entries by default if theres just one
   const [openEntries, setOpenEntries] = useState<Set<string>>(
     () => new Set(section.entries.length === 1 ? [section.entries[0].id] : []),
   );
@@ -33,7 +33,7 @@ export function SectionCard({ section, open, onToggle, onDelete, update, reveal 
 
   const sid = section.id;
 
-  // Clicking an entry's text in the preview opens that entry here
+  // open the entry if it was clicked in the preview
   useEffect(() => {
     if (!reveal || reveal.ids[0] !== sid || !reveal.ids[1]) return;
     const eid = reveal.ids[1];

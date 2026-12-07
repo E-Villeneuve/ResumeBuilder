@@ -1,4 +1,4 @@
-/** Hidden items stay in the editor but are left off the page. */
+// hidden stuff stays in the editor but doesnt show on the resume
 export interface Hideable {
   hidden?: boolean;
 }
@@ -10,19 +10,14 @@ export interface Bullet extends Hideable {
 
 export interface Entry extends Hideable {
   id: string;
-  title: string; // e.g. company / school / project name (bold, left)
-  date: string; // right-aligned on the first line
-  subtitle: string; // e.g. role / degree (italic, left)
-  location: string; // right-aligned on the second line
+  title: string; // company, school, etc
+  date: string;
+  subtitle: string; // job title or degree
+  location: string;
   bullets: Bullet[];
 }
 
-/**
- * paragraph – a block of text (e.g. Summary)
- * entries   – titled entries with dates and bullet points (Education, Experience, Projects)
- * list      – a simple list of lines, bulleted or not (References)
- * skills    – labelled groups of skill chips (Skills)
- */
+// paragraph = summary, entries = jobs/school/projects, list = references, skills = skill groups
 export type SectionKind = 'paragraph' | 'entries' | 'list' | 'skills';
 
 export interface SkillGroup extends Hideable {
@@ -56,7 +51,7 @@ export interface PersonalInfo {
   links: Link[];
 }
 
-/** A request to open and scroll to sidebar cards, outermost id first. `n` makes repeat clicks count. */
+// n changes every click so clicking the same thing twice still works
 export interface RevealTarget {
   ids: string[];
   n: number;
@@ -65,9 +60,9 @@ export interface RevealTarget {
 export interface ResumeStyle {
   fontFamily: string;
   nameSize: number; // pt
-  headingSize: number; // pt, section headers
-  subheadingSize: number; // pt, entry title/subtitle rows
-  fontSize: number; // pt, point and paragraph text
+  headingSize: number; // pt
+  subheadingSize: number; // pt
+  fontSize: number; // pt, for bullet points
   lineHeight: number;
   margin: number; // inches
   sectionSpacing: number; // pt
@@ -85,10 +80,9 @@ export interface Resume {
   style: ResumeStyle;
 }
 
-/** One base resume plus any number of tailored copies made from it. */
 export interface Library {
   base: Resume;
-  resumes: Resume[]; // tailored copies
+  resumes: Resume[];
 }
 
 export const BASE_ID = 'base';

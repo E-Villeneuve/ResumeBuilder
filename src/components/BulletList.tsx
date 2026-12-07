@@ -8,7 +8,7 @@ import { DragHandle, SortableItem, SortableList } from './Sortable';
 
 interface Props {
   bullets: Bullet[];
-  /** Locates this list inside a resume draft. */
+  // gets the bullets array out of the draft
   getList: (d: Resume) => Bullet[];
   update: Update;
   bulleted?: boolean;
@@ -16,10 +16,8 @@ interface Props {
   addLabel?: string;
 }
 
-/**
- * Editable, reorderable list of points.
- * Enter splits a point into two, Backspace at the start merges into the previous one.
- */
+// list of bullet points
+// enter = split point, backspace at start = merge with the one above
 export function BulletList({
   bullets,
   getList,
@@ -86,7 +84,7 @@ export function BulletList({
       });
       setFocus({ id: prev.id, caret: prev.text.length });
     } else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-      // Alt+↑ / Alt+↓ moves the point
+      // alt + up/down to move a point
       e.preventDefault();
       const to = index + (e.key === 'ArrowUp' ? -1 : 1);
       if (to < 0 || to >= bullets.length) return;

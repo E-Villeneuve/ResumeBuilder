@@ -11,10 +11,10 @@ import {
 import type { Resume, Update } from '../types';
 import { RichText } from './RichText';
 
-/** Present when the resume preview can be edited in place. Absent = plain, read-only rendering. */
+// null = not editable (just renders text)
 export interface EditApi {
   update: Update;
-  /** Open and scroll to the sidebar card(s) for these ids (outermost first). */
+  // opens the sidebar cards for these ids
   reveal: (ids: string[]) => void;
 }
 export const EditContext = createContext<EditApi | null>(null);
@@ -23,23 +23,23 @@ type Tag = 'span' | 'p' | 'li' | 'h1' | 'h2';
 
 interface Props {
   value: string;
-  /** Writes the new text into the draft resume. */
+  // where to save the text
   set: (draft: Resume, text: string) => void;
-  /** Undo coalescing key; use the same one as the matching sidebar field. */
+  // same key as the sidebar input so undo groups them
   ckey: string;
-  /** Sidebar ids to open when this field is clicked, outermost first. */
+  // section id, entry id, etc
   reveal: string[];
   as?: Tag;
   className?: string;
-  /** Render **bold** / *italic* markers (shown raw while editing). */
+  // supports **bold** and *italic*
   rich?: boolean;
-  /** Enter inserts a line break instead of finishing the edit. */
+  // enter adds a new line instead of finishing
   multiline?: boolean;
-  /** 'blur' saves only when editing ends, for text that's parsed (like a skill list). */
+  // 'blur' = only save at the end (used for skills)
   commit?: 'input' | 'blur';
 }
 
-/** Turns a click position in the rendered (possibly bold/italic) text into an offset in the raw text. */
+// figure out where in the text the user clicked
 function caretOffsetAt(el: HTMLElement, x: number, y: number, raw: string): number | null {
   const doc = document as Document & {
     caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
@@ -62,7 +62,7 @@ function caretOffsetAt(el: HTMLElement, x: number, y: number, raw: string): numb
   range.setEnd(node, offset);
   const rendered = range.toString().length;
   if (!raw.includes('*')) return rendered;
-  // Skip the * markers, which aren't visible in the rendered text
+  // the *'s arent shown so skip them when counting
   let seen = 0;
   for (let i = 0; i < raw.length; i++) {
     if (seen >= rendered) return i;
@@ -83,18 +83,15 @@ function placeCaret(el: HTMLElement, offset: number) {
   sel.addRange(range);
 }
 
-/**
- * A piece of resume text. In the editable preview it highlights on hover, and clicking it
- * edits the text right on the page (and opens the matching card in the sidebar).
- */
+// text on the resume that you can click and edit directly
 export function InlineEdit({ value, set, ckey, reveal, as: Tag = 'span', className = '', rich, multiline, commit = 'input' }: Props) {
   const ctx = useContext(EditContext);
   const [editing, setEditing] = useState(false);
   const ref = useRef<HTMLElement | null>(null);
   const caret = useRef<number | null>(null);
-  const shown = useRef(value); // text currently in the editable element
+  const shown = useRef(value); // whats in the box right now
 
-  // Switching to edit mode: fill in the raw text, focus, and put the caret where the user clicked
+  // when editing starts put the raw text in and move the cursor to where they clicked
   useLayoutEffect(() => {
     const el = ref.current;
     if (!editing || !el) return;
@@ -105,7 +102,7 @@ export function InlineEdit({ value, set, ckey, reveal, as: Tag = 'span', classNa
     caret.current = null;
   }, [editing]);
 
-  // The value changed from elsewhere (undo, the sidebar) while editing: show the new text
+  // value changed somewhere else (undo etc) so update the box
   useEffect(() => {
     const el = ref.current;
     if (!editing || !el || value === shown.current || commit === 'blur') return;

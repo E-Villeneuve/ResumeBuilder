@@ -32,7 +32,7 @@ export const newSection = (kind: SectionKind, title: string, partial: Partial<Se
   ...partial,
 });
 
-/** Move an array element in place (works on immer drafts). */
+// move item from one index to another
 export function move<T>(arr: T[], from: number, to: number) {
   const [item] = arr.splice(from, 1);
   arr.splice(to, 0, item);
@@ -43,7 +43,7 @@ export const findSection = (d: Resume, id: string) => d.sections.find((s) => s.i
 export const findEntry = (d: Resume, sectionId: string, entryId: string) =>
   findSection(d, sectionId).entries.find((e) => e.id === entryId)!;
 
-/** Deep-copy anything that has ids, giving every object a fresh id. */
+// deep copy with new ids (for duplicating)
 export function cloneWithNewIds<T>(value: T): T {
   const copy = structuredClone(value) as unknown;
   const walk = (v: unknown) => {
@@ -70,17 +70,14 @@ export const SECTION_PRESETS: { label: string; kind: SectionKind; title: string;
   { label: 'Custom list', kind: 'list', title: 'New Section' },
 ];
 
-/** Split a typed or pasted string into individual skills. */
+// split on commas, semicolons, newlines
 export const splitSkills = (text: string) =>
   text
     .split(/[,;\n]/)
     .map((s) => s.trim())
     .filter(Boolean);
 
-/**
- * Bring older saved resumes up to date: fill in missing fields, and turn a
- * "**Label**: a, b, c" style Skills list into skill groups.
- */
+// fix up old saves. converts the old "**Label**: a, b, c" skills list into groups
 export function migrateResume(r: Resume): Resume {
   return {
     ...r,
